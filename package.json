@@ -1,8 +1,41 @@
 {
-  "name": "talabati",
+  "name": "talabi",
   "private": true,
-  "engines": { "node": ">=22" },
-  "scripts": { "build": "tsc -p tsconfig.json", "start": "node dist/main.js", "test": "npm run build && node --test apps/api/test/*.test.cjs" },
-  "dependencies": { "@nestjs/common": "^11.0.0", "@nestjs/core": "^11.0.0", "@nestjs/platform-express": "^11.0.0", "reflect-metadata": "^0.2.2", "rxjs": "^7.8.2" },
-  "devDependencies": { "@types/node": "^22.0.0", "typescript": "^5.8.0" }
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "apps/api",
+    "apps/web"
+  ],
+  "scripts": {
+    "build:api": "npm run build --workspace=@talabi/api",
+    "build:web": "npm run build --workspace=@talabi/web",
+    "build": "npm run build:api && npm run build:web",
+    "start": "node dist/main.js",
+    "dev:api": "npm run start:dev --workspace=@talabi/api",
+    "dev:web": "npm run dev --workspace=@talabi/web",
+    "db:migrate": "node-pg-migrate up --database-url-var TALABI_MIGRATION_DATABASE_URL --migrations-dir apps/api/migrations --migrations-schema talabi_meta --create-migrations-schema --envPath .env --verbose=false",
+    "db:rollback": "node-pg-migrate down --database-url-var TALABI_MIGRATION_DATABASE_URL --migrations-dir apps/api/migrations --migrations-schema talabi_meta --create-migrations-schema --envPath .env --verbose=false",
+    "lint": "eslint apps/api apps/web scripts",
+    "format": "prettier --write \"apps/api/**/*.{ts,js,cjs}\" \"apps/web/app/**/*.{ts,tsx,css}\" apps/web/next.config.ts \"scripts/**/*.{mjs,cjs}\" package.json \"apps/*/package.json\" compose.yaml \"tsconfig*.json\" \"apps/*/tsconfig.json\" eslint.config.mjs .github/workflows/ci.yml .prettierrc.json",
+    "format:check": "prettier --check \"apps/api/**/*.{ts,js,cjs}\" \"apps/web/app/**/*.{ts,tsx,css}\" apps/web/next.config.ts \"scripts/**/*.{mjs,cjs}\" package.json \"apps/*/package.json\" compose.yaml \"tsconfig*.json\" \"apps/*/tsconfig.json\" eslint.config.mjs .github/workflows/ci.yml .prettierrc.json",
+    "typecheck": "npm run typecheck --workspace=@talabi/api && npm run typecheck --workspace=@talabi/web",
+    "test:unit": "node -r dotenv/config --test apps/api/test/*.test.cjs",
+    "test:integration": "node -r dotenv/config --test apps/api/test/database.integration.cjs",
+    "test": "npm run build:api && npm run test:unit && npm run test:integration"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "@types/express": "^5.0.5",
+    "@types/node": "^22.20.8",
+    "@types/pg": "^8.15.6",
+    "cross-env": "^10.1.0",
+    "eslint": "^10.17.0",
+    "globals": "^16.5.0",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.48.0",
+    "tsx": "^4.20.6"
+  }
 }

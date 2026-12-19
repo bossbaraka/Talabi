@@ -1,6 +1,8 @@
-# Talabati architecture — Phase 1
+# Historical architecture proposal (retained for traceability)
 
-Status: proposed, pending approval. No infrastructure or vendor commitments have been made.
+> **Status:** Superseded as the active proposal by [`phase-1-product-architecture.md`](phase-1-product-architecture.md), which reconciles the domain, lifecycle, API and infrastructure conflicts below. This document is retained without deleting its original content. The Phase 1 specification and ADRs remain proposed pending review; no infrastructure or vendor commitment is implied.
+
+The diagrams and contracts below are historical proposal material, not implementation evidence or the current normative specification.
 
 ## Scope and assumptions
 
