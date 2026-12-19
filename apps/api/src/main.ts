@@ -1,19 +1,21 @@
-import { join } from 'node:path';
-import { NestExpressApplication } from '@nestjs/platform-express';
+import 'dotenv/config';
 import 'reflect-metadata';
-import { NestFactory } from '@nestjs/core';
-import { AppModule } from './app.module';
+import { ConsoleLogger } from '@nestjs/common';
+import { createApplication } from './http/application';
+import { EnvironmentConfigurationError, loadConfig } from './config/environment';
 
-async function bootstrap() {
-  const port = Number(process.env.PORT ?? 3000);
-  if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Invalid PORT');
-  const app = await NestFactory.create<NestExpressApplication>(AppModule);
-  app.useStaticAssets(join(__dirname, "..", "public"));
-  app.enableShutdownHooks();
-  await app.listen(port, '0.0.0.0');
+async function bootstrap(): Promise<void> {
+  const config = loadConfig(process.env);
+  const logger = config.nodeEnv === 'test' ? false : new ConsoleLogger({ json: true });
+  const app = await createApplication(config, logger);
+  await app.listen(config.port, '0.0.0.0');
 }
 
 void bootstrap().catch((error: unknown) => {
-  console.error(error);
+  const fields = error instanceof EnvironmentConfigurationError ? error.fields : undefined;
+  const errorType = error instanceof Error ? error.name : 'UnknownError';
+  process.stderr.write(
+    `${JSON.stringify({ event: 'application.startup_failed', errorType, fields })}\n`,
+  );
   process.exitCode = 1;
 });

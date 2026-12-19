@@ -1,1 +1,4 @@
-{"compilerOptions":{"target":"ES2022","module":"CommonJS","strict":true,"experimentalDecorators":true,"emitDecoratorMetadata":true,"outDir":"dist","rootDir":"apps/api/src","skipLibCheck":true},"include":["apps/api/src/**/*.ts"]}
+{
+  "files": [],
+  "references": [{ "path": "./tsconfig.api.json" }]
+}
